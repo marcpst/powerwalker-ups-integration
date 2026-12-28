@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "powerwalker_ups"
 NAME = "PowerWalker UPS"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 OFFICIAL_MODEL = "PowerWalker VFI 1500 ICT IoT"
 
 # Raw register identifiers are product codes, not marketing names. Only map

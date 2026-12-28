@@ -1,129 +1,160 @@
 # PowerWalker UPS Integration
 
-A self-contained, **read-only** Home Assistant integration for the **PowerWalker VFI 1500 ICT IoT** UPS over Modbus TCP. It owns its connection, coordinator and entities; it does **not** use Home Assistant's native `modbus` or `ups` integrations and requires no YAML sensors, templates or automations.
+A self-contained, **read-only** Home Assistant integration for the **PowerWalker VFI 1500 ICT IoT** UPS over Modbus TCP. It creates its own device, entities and coordinator under the `powerwalker_ups` domain. It does not depend on Home Assistant's built-in `modbus` or `ups` integrations, YAML packages, templates or custom themes.
 
-[Polski README](README.pl.md) · [Companion card](https://github.com/marcpst/powerwalker-ups-card) · [Changelog](CHANGELOG.md) · [Release notes 2.0.0](docs/RELEASE_NOTES_2.0.0.md)
+[Read this in Polish](README.pl.md) · [Companion card](https://github.com/marcpst/powerwalker-ups-card) · [Changelog](CHANGELOG.md) · [2.1.0 release notes](docs/RELEASE_NOTES_2.1.0.md)
 
-## Supported hardware — exactly one confirmed model
+## Features
+
+- One dedicated `DataUpdateCoordinator` and one shared asynchronous Modbus TCP client per UPS.
+- Batched FC3 reads: three small requests per poll cover every live measurement, warning and status. No request is made for each entity.
+- Automatic reconnect after a communication failure or Home Assistant restart.
+- UI setup with a connection test; polling interval adjustable without editing YAML.
+- Own Device Registry entry and stable, language-independent entity IDs.
+- Explicit `unavailable` state for registers returning `0xFFFF` and when the UPS is unreachable.
+- Downloadable diagnostics with the decoded snapshot and raw register blocks.
+- Strictly read-only: the integration contains no Modbus write operation and exposes no services that change the UPS.
+
+## Supported hardware
 
 | Item | Confirmed value |
 |---|---|
-| Commercial model / device name | **PowerWalker VFI 1500 ICT IoT** |
+| Commercial model | **PowerWalker VFI 1500 ICT IoT** |
 | Modbus manufacturer identifier | `PHOENIXTEC` |
-| Modbus protocol model identifier | `RT 1.5K` — diagnostic value, never used as the marketing name |
+| Modbus protocol model identifier | `RT 1.5K` (diagnostic value only) |
 | Interface | Modbus TCP, default port `502`, Unit ID `1` |
-| Integration domain | `powerwalker_ups` (never `ups`) |
+| Integration domain | `powerwalker_ups` |
 
-No other PowerWalker model is claimed or enabled. The decoder is layered by model/register-map definitions so future confirmed maps can be added without copying the integration. Unknown manufacturer or model identifiers are rejected during setup with `unsupported_device`.
+Only this model is verified. Setup rejects unknown manufacturer or model identifiers with `unsupported_device` rather than using an unverified register map. The decoder is layered so further models can be added once their maps are confirmed.
 
 ## Requirements
 
-- Home Assistant **2026.10.0 or newer**; this release was tested with **Home Assistant 2026.10.4 on Python 3.14.11** in the real Home Assistant test harness. Newer versions are not automatically claimed compatible.
-- `pymodbus==3.13.1`, declared in the integration manifest and installed automatically by Home Assistant.
-- Network route from HAOS to the UPS Modbus TCP port (LAN/VLAN; no cloud or vendor account).
-- A DHCP reservation (or static address) for the UPS is recommended. The integration itself stores no credentials.
+- Home Assistant **2026.10.0 or newer**. The integration and its automated Home Assistant harness are tested against Home Assistant 2026.10.4 and Python 3.14.11; do not assume untested future versions are compatible.
+- Python dependency `pymodbus>=3.13.1`, declared in the manifest and resolved by Home Assistant. The test harness uses pymodbus 3.13.1. The minimum constraint lets the integration follow compatible Home Assistant updates.
+- Network access from Home Assistant to the UPS Modbus TCP port on a trusted LAN/VLAN. No cloud account or vendor credentials are needed.
+- A DHCP reservation or static address for the UPS network module is recommended.
 
-This is independent of the optional [PowerWalker UPS Card](../powerwalker-ups-card), Halcyon, WANAS or any other custom card/theme.
+The integration is independent of the optional PowerWalker UPS Card and works without any custom dashboard, theme or card. It does not require Halcyon or WANAS.
 
-## Installation with HACS
+## Installation
 
-These files are laid out as a standalone HACS **Integration** repository; the intended public repository is `marcpst/powerwalker-ups-integration` (release `v2.0.0`). Until that repository and its release exist, use the local installation fallback.
+### Home Assistant Marketplace
 
-1. HACS → **⋮ → Custom repositories** → add `https://github.com/marcpst/powerwalker-ups-integration` with category **Integration**.
-2. Install **PowerWalker UPS** release `2.0.0`.
-3. Restart Home Assistant if HACS requests it (new Python code cannot hot-load).
-4. Go to **Settings → Devices & services → Add integration → PowerWalker UPS**.
+On Home Assistant versions with the native **Marketplace** (confirmed on production Home Assistant 2026.12.3):
 
-Manual fallback: copy `custom_components/powerwalker_ups/` into `/config/custom_components/powerwalker_ups/` and restart Home Assistant. Do not copy `tests/`, `scripts/` or repository metadata into `custom_components`.
+1. Go to **Settings → Marketplace → Add from link**.
+2. Enter `https://github.com/marcpst/powerwalker-ups-integration` and create the custom repository. Marketplace recognizes it as an **Integration** from `custom_components/powerwalker_ups/manifest.json`.
+3. Open **PowerWalker UPS** in Marketplace and select **Install**.
+4. Restart Home Assistant after installing or updating Python code, if prompted.
+5. Go to **Settings → Devices & services → Add integration → PowerWalker UPS**.
 
-Installing the integration does **not** install a Lovelace card. Install the [companion card separately](https://github.com/marcpst/powerwalker-ups-card).
+The repository keeps its `hacs.json` because native Marketplace still reads that repository metadata file; this does **not** mean HACS is required. HACS is not supported on Home Assistant 2026.11 and newer.
 
-## UI configuration
+### Manual installation
 
-No YAML is required. The user flow asks only for:
+Copy only the `custom_components/powerwalker_ups/` directory to `/config/custom_components/powerwalker_ups/` on the Home Assistant host and restart Home Assistant. Do not copy `tests/`, `scripts/`, `docs/` or repository metadata into `custom_components`. No YAML or template sensor is needed.
+
+The integration does not install the optional dashboard card. See the [PowerWalker UPS Card](https://github.com/marcpst/powerwalker-ups-card) for its separate installation.
+
+## Configuration
+
+Go to **Settings → Devices & services → Add integration** and search for **PowerWalker UPS**. The form has three connection fields:
 
 | Field | Default | Validation |
 |---|---:|---|
-| Host / IP address | required | IPv4/IPv6 literal or valid hostname; no scheme, spaces or URL path |
+| Host / IP address | required | IPv4/IPv6 literal or valid hostname; no scheme, spaces or path |
 | Port | `502` | integer `1–65535` |
 | Unit ID | `1` | integer `1–247` |
 
-Before creating an entry, setup probes the device with read-only FC3 requests: identifiers `0x0000–0x003F`, configuration `0x00E0–0x00EF`, warnings `0x0060–0x0062`, status `0x0070–0x0074`, measurements `0x0080–0x00B0`. The temporary probe client is always closed. A config entry is created only after a supported identity and all required blocks validate.
+Before creating an entry, the integration reads every required FC3 block and checks the device identity. The temporary test connection is always closed. A supported UPS immediately receives its device and entities; no YAML restart is necessary.
 
-The unique ID is the normalized endpoint `host:port:unit_id`; the same endpoint cannot be added twice. The entry title and device model use the commercial name, for example `PowerWalker VFI 1500 ICT IoT (192.0.2.10)`.
+The entry title uses the commercial model and host, for example `PowerWalker VFI 1500 ICT IoT (192.0.2.10)`. The normalized connection endpoint is the unique ID, so the same `host:port:unit_id` cannot be added twice.
 
-Errors shown in the form:
-
-| Error key | Meaning |
+| Setup error | What it means |
 |---|---|
-| `cannot_connect` | TCP/Modbus transport connection failed |
-| `timeout` | Connect or request timed out |
-| `invalid_unit_id` | Identifiers rejected / no supported UPS at that Unit ID |
-| `invalid_response` | Invalid or unexpected Modbus response |
-| `unsupported_device` | Identifier is not the confirmed `PHOENIXTEC` / `RT 1.5K` device |
-| `missing_registers` | A required later register block is missing, short or rejected |
-| `invalid_host` | Host field syntax is invalid |
-| `already_configured` | Normalized endpoint already exists |
-| `unknown` | Unexpected validation failure (logged with traceback) |
+| `cannot_connect` | TCP/Modbus connection could not be established |
+| `timeout` | Connecting or reading took too long; a wrong Unit ID can also appear as a timeout |
+| `invalid_unit_id` | The identifiers block was rejected or no supported UPS answered at that Unit ID |
+| `invalid_response` | Unexpected or malformed Modbus response |
+| `unsupported_device` | Manufacturer/model is not the confirmed `PHOENIXTEC` / `RT 1.5K` |
+| `missing_registers` | A required block returned an exception or too few registers |
+| `invalid_host` | Host syntax is invalid |
+| `already_configured` | This endpoint already has an entry |
+| `unknown` | Unexpected setup failure; details are logged |
 
-**Options flow** exposes only **Polling interval** in seconds: default `15`, range `5–3600`. Changing it saves options and reloads the config entry; the old coordinator/client shuts down and a new one starts. Host, port and Unit ID are not exposed as options because invalid values could silently read the wrong register map.
+**Options** contain only **Polling interval** (`scan_interval`): default `15` seconds, allowed range `5–3600` seconds. Saving reloads the entry and creates a new coordinator and client. Endpoint fields are deliberately not editable as options because changing them could silently apply the wrong register map.
 
-## Connection and polling architecture
+## What the integration reads
 
-- One `PowerWalkerCoordinator` (`DataUpdateCoordinator[PowerWalkerSnapshot]`) per config entry.
-- One `PowerWalkerPoller` with one lazily created asynchronous `pymodbus` client, protected by one `asyncio.Lock`; the same client is reused across polls.
-- No blocking Modbus calls on the event loop; only `async` pymodbus calls.
-- Failed requests close the client; the next scheduled poll reconnects (retry count `0`, reconnect delay `0` are deliberate so the coordinator owns retry/scheduling).
-- Connection timeout is 3 seconds. There are no write calls, coils, control services or UPS shutdown functions.
-
-| Block | Start | Registers | Read frequency |
+| Block | Start address | Registers | Frequency |
 |---|---:|---:|---|
-| Identifiers (ASCII manufacturer/model/firmware/serial) | `0x0000` | 64 | once, cached in the poller |
-| Configuration | `0x00E0` | 16 | once, cached in the poller |
+| Identification (ASCII manufacturer, model, firmware, serial) | `0x0000` | 64 | once, cached |
+| Configuration | `0x00E0` | 16 | once, cached |
 | Warnings | `0x0060` | 3 | every poll |
 | Status | `0x0070` | 5 | every poll |
 | Measurements | `0x0080` | 49 | every poll |
 
-After the first refresh, each poll uses **three FC3 block requests** for all entities — there is no request per entity. Static identity/configuration survive a transport outage (`static_data_cached`), while entity availability follows the coordinator. Unload/reload/HA shutdown calls `async_shutdown()` and closes the client.
+Each poll after setup therefore performs only **three FC3 requests**. Static identification and configuration remain available from the cache during a temporary outage; entity availability still follows the coordinator. On unload, reload or Home Assistant shutdown the client is closed. A failed request closes the client and the next scheduled poll reconnects.
 
-`0xFFFF` readings are unavailable (`None`/`unavailable`/`—`), never displayed as valid measurements. Multi-byte ASCII decoding stops at NUL and ignores invalid trailing data. Battery runtime requires both minute and second registers; documented raw battery-voltage semantics remain diagnostic-only until confirmed.
+Only function code **03 (Read Holding Registers)** is used. There are no writes, coils, UPS control or shutdown calls. Timeouts are bounded at 3 seconds; only asynchronous Modbus calls are used. The native `modbus` integration is neither required nor modified.
 
-## Devices and entities
+## Device and entities
 
-One Device Registry device per config entry: identifiers `{(powerwalker_ups, entry_id)}`, manufacturer `PHOENIXTEC`, commercial model, firmware as `sw_version`, serial number. All entities belong to it and have stable `unique_id = <entry_id>_<key>` plus explicit language-independent entity IDs.
+One Device Registry entry is created for each configured UPS. It reports manufacturer `PHOENIXTEC`, the commercial model, firmware as software version and the UPS serial number. Its entities have `unique_id = <entry_id>_<key>` and explicit IDs independent of the Home Assistant UI language.
 
-**33 sensors (single-phase template):** `manufacturer`, `model` (raw Modbus diagnostic), `firmware`, `serial_number`, `mode`, `topology`, `battery_level`, `battery_status`, `battery_test_result`, `battery_runtime`, `battery_voltage_positive`, `battery_voltage_negative`, `temperature`, `input_frequency`, `bypass_frequency`, `bypass_voltage`, `input_phases`, `output_phases`, `input_source`, `bypass_phases`, `battery_cells`, `abm_status`, `rated_apparent_power`, `rated_active_power`, `nominal_output_voltage`, `nominal_output_frequency`, `load_segment_count`, plus phase R: `input_voltage_r`, `output_voltage_r`, `output_current_r`, `output_real_power_r`, `output_apparent_power_r`, `output_load_r`. IDs are `sensor.powerwalker_ups_<key>`.
+### Sensors
 
-**23 binary diagnostic sensors:** `binary_sensor.powerwalker_ups_load_segment_supported` and the 22 documented warning bits `binary_sensor.powerwalker_ups_warning_*` (`power_failure`, `low_battery`, `ups_failed`, `on_battery`, `battery_test_in_progress`, `bypass_active`, `communication_lost`, `going_shutdown`, `overtemperature`, `overload`, `epo_active`, `main_neutral_loss`, `main_phase_error`, `site_fault`, `bypass_abnormal`, `bypass_phase_error`, `battery_open`, `battery_overcharge`, `overload_warning`, `fan_lock`, `maintain_cover_open`, `charger_fault`). `problem` bits use the binary sensor `problem` device class; informational bits such as `on_battery` keep correct boolean semantics.
+All IDs follow `sensor.powerwalker_ups_<key>`. The 27 single-phase static sensors are:
 
-On a device reporting multiple input/output phases, phase S/T measurement entities are added automatically and missing optional registers remain unavailable. A single-phase confirmed device creates 56 entities total. Multiple config entries create independent devices, unique IDs, coordinators and clients; Home Assistant suffixes colliding second-device entity IDs as usual.
+- **Device and status:** `manufacturer`, `model` (raw Modbus value `RT 1.5K`, diagnostic), `firmware`, `serial_number`, `mode`, `topology`, `input_source`, `input_phases`, `output_phases`, `bypass_phases`, `battery_cells`, `abm_status`.
+- **Battery and environment:** `battery_level`, `battery_status`, `battery_test_result`, `battery_runtime`, `battery_voltage_positive`, `battery_voltage_negative`, `temperature`.
+- **Input and bypass:** `input_frequency`, `bypass_frequency`, `bypass_voltage`.
+- **Configuration:** `rated_apparent_power`, `rated_active_power`, `nominal_output_voltage`, `nominal_output_frequency`, `load_segment_count`.
 
-## Diagnostics
+Six additional sensors are created for each reported phase (`_r`, `_s`, `_t`): `input_voltage`, `output_voltage`, `output_current`, `output_real_power`, `output_apparent_power` and `output_load`. For example, the first phase provides `sensor.powerwalker_ups_input_voltage_r` and `sensor.powerwalker_ups_output_load_r`.
 
-**Settings → Devices & services → PowerWalker UPS → Diagnostics** downloads JSON: domain/version, entry ID/title, normalized connection settings, last update success, last error/type, consecutive failures, last successful timestamp, static-cache flag, last read block names, decoded snapshot and raw register blocks with hex values. There are no credentials or secrets. Diagnostics are read-only and useful for register-level troubleshooting.
+Home Assistant shows translated names, units and device classes on each entity. Battery runtime requires both minute and second registers to be valid. A measurement returning `0xFFFF` is unavailable, never presented as zero. Raw battery-voltage channel semantics remain diagnostic-only until confirmed for this hardware.
 
-## Troubleshooting
+### Binary sensors
 
-| Symptom | Check |
+IDs follow `binary_sensor.powerwalker_ups_<key>`:
+
+- `load_segment_supported` — device capability, not a fault.
+- Warning bits: `warning_power_failure`, `warning_low_battery`, `warning_ups_failed`, `warning_on_battery`, `warning_battery_test_in_progress`, `warning_bypass_active`, `warning_communication_lost`, `warning_going_shutdown`, `warning_overtemperature`, `warning_overload`, `warning_epo_active`, `warning_main_neutral_loss`, `warning_main_phase_error`, `warning_site_fault`, `warning_bypass_abnormal`, `warning_bypass_phase_error`, `warning_battery_open`, `warning_battery_overcharge`, `warning_overload_warning`, `warning_fan_lock`, `warning_maintain_cover_open`, `warning_charger_fault`.
+
+Fault bits use the `problem` device class. Informational bits such as `warning_on_battery` keep their boolean meaning and are not falsely classified as faults.
+
+The confirmed single-phase model creates **56 entities**. On a device reporting additional phases, phase S/T entities are created automatically; optional readings that the device does not provide remain unavailable. Separate config entries have independent devices, coordinators and connections.
+
+### Existing dashboards and automations
+
+After a new installation, use the new `sensor.powerwalker_ups_*` and `binary_sensor.powerwalker_ups_*` entities in dashboards and automations and update them through the Home Assistant UI. Installing the integration does not rename, adopt or delete entities belonging to any other integration. The supplied card can discover these entities or accept explicit alternatives in its configuration.
+
+## Diagnostics and troubleshooting
+
+**Settings → Devices & services → PowerWalker UPS → Diagnostics** downloads JSON containing domain/version, entry ID/title, connection settings, last update result/error, failure count, last successful timestamp, static-cache state, block names and both decoded and raw register data. It contains no credentials.
+
+| Symptom | What to check |
 |---|---|
-| `cannot_connect` / `timeout` | From a LAN host run `nc -vz 192.0.2.10 502`; verify VLAN/firewall, port, UPS network module and no other master exhausting connections |
-| `invalid_unit_id` | Confirm slave/Unit ID (default `1`). Some gateways express a wrong unit as a timeout instead of an exception, so both errors can originate at this boundary |
-| `unsupported_device` | Diagnostics/identifiers must report manufacturer `PHOENIXTEC`, model `RT 1.5K`. Do not force another model |
-| `missing_registers` | A later required block returned an exception or short reply; check firmware/model and gateway register mapping |
-| Entities become `unavailable` | Inspect coordinator last error, UPS reachability and polling interval; integration reconnects on the next poll |
-| Sensors absent | Verify config entry is loaded and integration domain `powerwalker_ups`; native `sensor.ups_*` YAML entities are unrelated and never adopted |
+| `cannot_connect` or `timeout` | From a LAN host run `nc -vz <UPS-IP> 502`; check VLAN/firewall, network module and whether another Modbus master is exhausting connections |
+| `invalid_unit_id` | Confirm Unit ID (default `1`); some gateways report a wrong Unit ID as timeout |
+| `unsupported_device` | Diagnostics or setup probe must report `PHOENIXTEC` / `RT 1.5K`; do not force another model |
+| `missing_registers` | A required block was short or rejected; confirm model, firmware and gateway register mapping |
+| Entities became `unavailable` | Check last error in integration diagnostics, UPS reachability and polling interval; the next poll reconnects |
+| Expected entities are absent | Confirm this entry is loaded and inspect this device. Entities with legacy `sensor.ups_*` IDs belong to a different integration |
 
-Do not test with Modbus write tools. Only FC3 reads are in scope.
+Never use Modbus write tools for troubleshooting this integration. Only read-only FC3 is supported.
 
-## Update and uninstall
+## Update and removal
 
-- **Update:** HACS installs the new release and rewrites `custom_components/powerwalker_ups`; restart HA once after updating Python code. Entity unique IDs and the config entry schema (`version 1, minor 1`) remain compatible with 1.x in-place replacement.
-- **Uninstall:** remove the integration/device in HA, then uninstall via HACS (or remove the custom component directory) and restart. Historical Recorder data is not deleted by this integration. Before removing anything used by dashboards/automations, migrate those consumers first.
+- **Update:** install the new version from Marketplace (or replace the `custom_components/powerwalker_ups` directory manually), then restart Home Assistant. Config-entry schema version 1 minor 1 and the unique-ID format remain compatible with 1.x/2.x installations.
+- **Remove:** first update or remove dashboards and automations that consume its entities. Delete the integration entry in Home Assistant, uninstall it from Marketplace (or remove its directory), and restart Home Assistant if requested. Removing the integration does not delete Recorder history by itself.
+- Historical recorder statistics remain in Home Assistant's database under their original entity IDs; the integration does not migrate or purge them. Back up Home Assistant before major upgrades.
 
-## Security and limitations
+## Compatibility and limitations
 
-- Only Modbus function **03 (Read Holding Registers)** is implemented; no FC05/06/15/16, coils, services, telemetry, cloud calls or external dependencies beyond `pymodbus`.
-- Intended for trusted LANs. Modbus TCP is not encrypted or authenticated.
-- Confirmed hardware only: **PowerWalker VFI 1500 ICT IoT**. No other model or three-phase hardware is claimed verified, even though decoder/entity layout is phase-aware.
-- This repository was prepared and tested offline/in an isolated HA harness; it has not been published to HACS/GitHub or migrated into production by this work. HACS cloud recognition, GitHub releases and physical-device retesting remain release-owner steps documented in the project report.
+- Confirmed hardware: **PowerWalker VFI 1500 ICT IoT** only. No other model or physical three-phase device is claimed tested.
+- Tested development/runtime versions: Home Assistant 2026.10.4 harness and pymodbus 3.13.1. Production 2.0.0 used Home Assistant 2026.12.3; the 2.1.0 candidate is not deployed to production by its preparation.
+- Intended for trusted LANs. Modbus TCP has no encryption or authentication; do not expose port 502 to the internet.
+- The optional [PowerWalker UPS Card](https://github.com/marcpst/powerwalker-ups-card) is a separate project. This integration has no runtime dependency on it, on any theme or on WANAS.
 - MIT license — see [LICENSE](LICENSE).

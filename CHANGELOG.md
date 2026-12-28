@@ -2,6 +2,21 @@
 
 Wszystkie istotne zmiany w projekcie są dokumentowane w tym pliku. Format oparty na Keep a Changelog; wersjonowanie semver.
 
+## [2.1.0] — 2026-12-28 (candidate, not published)
+
+Maintenance and distribution-readiness release. **Local changes only; 2.0.0 remains the production version and existing tags are unchanged.**
+
+### Fixed
+
+- CI validation on current GitHub runners: removed the obsolete HACS action that rejected repositories without marketplace discovery topics; checks now target native Home Assistant Marketplace distribution.
+- Official `hassfest` manifest validation: keys follow the required `domain`, `name`, then alphabetical order; `pymodbus` is declared as `>=3.13.1` instead of pinning Home Assistant's shared package.
+- Anonymized snapshot used by decoder and real-HA tests now has matching anonymous encoded serial registers (`DEMOUPS00000001`), eliminating dependence on the removed real serial value. The test harness and production runtime code are otherwise unchanged.
+
+### Changed
+
+- Version metadata advanced to 2.1.0 in the manifest, runtime `VERSION`, package and release metadata. Config-entry schema, unique IDs and entity identifiers are unchanged.
+- README (EN/PL), release notes and CI descriptions now describe native Marketplace or manual installation without requiring HACS. Historical 2.0.0 records remain intact for traceability.
+
 ## [2.0.0] — 2026-12-28
 
 First product/HACS publication candidate. **Prepared and tested in an isolated harness; not published or deployed to production by this release preparation.**

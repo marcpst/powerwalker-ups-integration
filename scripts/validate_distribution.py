@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline release/HACS/hassfest-oriented checks for the standalone integration payload."""
+"""Offline Marketplace/hassfest-oriented checks for the standalone integration payload."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "custom_components" / "powerwalker_ups"
-HACS_KEYS = {
+# Native Home Assistant Marketplace still reads its repository manifest from hacs.json.
+REPOSITORY_KEYS = {
     "content_in_root",
     "country",
     "filename",
@@ -44,20 +45,22 @@ manifest = load(PACKAGE / "manifest.json")
 hacs = load(ROOT / "hacs.json")
 assert MANIFEST_REQUIRED <= set(manifest), "manifest required keys"
 assert manifest["domain"] == "powerwalker_ups"
-assert manifest["version"] == RELEASE["version"] == "2.0.0"
+expected_manifest_keys = ["domain", "name", *sorted(set(manifest) - {"domain", "name"})]
+assert list(manifest) == expected_manifest_keys, "hassfest manifest key order"
+assert manifest["version"] == RELEASE["version"] == "2.1.0"
 assert manifest["config_flow"] is True
 assert manifest["integration_type"] == "device"
 assert manifest["iot_class"] == "local_polling"
-assert manifest["requirements"] == ["pymodbus==3.13.1"]
+assert manifest["requirements"] == ["pymodbus>=3.13.1"], "follow HA dependency updates"
 assert manifest["dependencies"] == [], "no dependency on native modbus integration"
 assert "modbus" not in manifest["dependencies"]
 assert manifest["documentation"].startswith("https://github.com/")
 assert manifest["issue_tracker"].startswith("https://github.com/")
-assert set(hacs) <= HACS_KEYS and "name" in hacs
+assert set(hacs) <= REPOSITORY_KEYS and "name" in hacs
 assert RELEASE["tag"] == "v" + manifest["version"]
 assert (ROOT / "README.md").is_file() and (ROOT / "LICENSE").is_file()
 assert (ROOT / "CHANGELOG.md").is_file() and (
-    ROOT / "docs" / "RELEASE_NOTES_2.0.0.md"
+    ROOT / "docs" / "RELEASE_NOTES_2.1.0.md"
 ).is_file()
 
 components = [
@@ -71,7 +74,7 @@ assert brand.is_file()
 data = brand.read_bytes()
 assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR"
 width, height = struct.unpack(">II", data[16:24])
-assert (width, height) == (256, 256), "HACS local brand icon"
+assert (width, height) == (256, 256), "Marketplace local brand icon"
 
 strings = load(PACKAGE / "strings.json")
 for lang in ("en", "pl"):
@@ -120,6 +123,6 @@ client_source = (PACKAGE / "modbus_client.py").read_text(encoding="utf-8")
 assert "AsyncModbusTcpClient(" in client_source
 assert "client.read_holding_registers(" in client_source
 print(
-    f"OK integration {manifest['version']}: HACS root structure, manifest, EN/PL strings, "
+    f"OK integration {manifest['version']}: Marketplace repository structure, manifest, EN/PL strings, "
     f"brand icon {width}x{height}, release docs, {len(runtime)} Python modules, read-only FC3 path"
 )
