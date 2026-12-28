@@ -1,0 +1,301 @@
+{
+  "title": "PowerWalker UPS",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PowerWalker UPS",
+        "description": "Connect a supported PowerWalker UPS over Modbus TCP. Validation uses read-only FC3 requests; you can set the polling interval after adding the device.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "Port",
+          "unit_id": "Unit ID (slave)"
+        },
+        "data_description": {
+          "host": "IPv4/IPv6 address or hostname of the UPS Modbus TCP interface.",
+          "port": "Modbus TCP port (default 502).",
+          "unit_id": "Modbus unit ID of the UPS (default 1)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the UPS via Modbus TCP.",
+      "timeout": "The connection or Modbus request timed out.",
+      "invalid_unit_id": "No supported PowerWalker UPS answered at this Modbus unit ID.",
+      "invalid_response": "The device returned an invalid Modbus response.",
+      "unsupported_device": "Unsupported device. Only the confirmed PowerWalker VFI 1500 ICT IoT (protocol model RT 1.5K) is supported.",
+      "missing_registers": "A required PowerWalker register block is missing or rejected by the device.",
+      "invalid_host": "Enter a valid IP address or hostname without a scheme or spaces.",
+      "already_configured": "This UPS endpoint is already configured.",
+      "unknown": "Unexpected error while validating the connection."
+    },
+    "abort": {
+      "already_configured": "This UPS endpoint is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PowerWalker UPS options",
+        "description": "Polling interval for the read-only FC3 register blocks.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often the three cyclic register blocks are read (default 15 s, range 5–3600 s)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "power_on": "Power-on",
+          "stand_by": "Stand-by",
+          "bypass": "Bypass",
+          "line": "Mains",
+          "battery": "Battery",
+          "battery_test": "Battery test",
+          "reserve": "Reserve",
+          "converter": "Converter",
+          "eco": "ECO",
+          "shutdown": "Shutdown",
+          "on_booster": "On-booster",
+          "on_reducer": "On-reducer",
+          "other": "Other"
+        }
+      },
+      "topology": {
+        "name": "Topology",
+        "state": {
+          "online": "Online",
+          "offline": "Offline"
+        }
+      },
+      "battery_level": {
+        "name": "Battery level"
+      },
+      "battery_status": {
+        "name": "Battery status",
+        "state": {
+          "reserve": "Reserve",
+          "normal": "Normal",
+          "low": "Low",
+          "depleted": "Depleted",
+          "discharging": "Discharging",
+          "failure": "Failure"
+        }
+      },
+      "battery_test_result": {
+        "name": "Battery test result",
+        "state": {
+          "idle": "Idle",
+          "processing": "Processing",
+          "no_failure": "No failure",
+          "failure_or_warning": "Failure or warning",
+          "reserve": "Reserve",
+          "test_cancel": "Test cancelled"
+        }
+      },
+      "battery_runtime": {
+        "name": "Battery runtime"
+      },
+      "battery_voltage_positive": {
+        "name": "Battery voltage positive"
+      },
+      "battery_voltage_negative": {
+        "name": "Battery voltage negative"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "input_frequency": {
+        "name": "Input frequency"
+      },
+      "bypass_frequency": {
+        "name": "Bypass frequency"
+      },
+      "bypass_voltage": {
+        "name": "Bypass voltage"
+      },
+      "input_phases": {
+        "name": "Input phases"
+      },
+      "output_phases": {
+        "name": "Output phases"
+      },
+      "input_source": {
+        "name": "Input source"
+      },
+      "bypass_phases": {
+        "name": "Bypass phases"
+      },
+      "battery_cells": {
+        "name": "Battery cells"
+      },
+      "abm_status": {
+        "name": "ABM status",
+        "state": {
+          "charge": "Charge",
+          "float": "Float",
+          "rest": "Rest",
+          "discharge": "Discharge",
+          "disable": "Disabled"
+        }
+      },
+      "rated_apparent_power": {
+        "name": "Rated apparent power"
+      },
+      "rated_active_power": {
+        "name": "Rated active power"
+      },
+      "nominal_output_voltage": {
+        "name": "Nominal output voltage"
+      },
+      "nominal_output_frequency": {
+        "name": "Nominal output frequency"
+      },
+      "load_segment_count": {
+        "name": "Load segment count"
+      },
+      "input_voltage_r": {
+        "name": "Input voltage R"
+      },
+      "input_voltage_s": {
+        "name": "Input voltage S"
+      },
+      "input_voltage_t": {
+        "name": "Input voltage T"
+      },
+      "output_voltage_r": {
+        "name": "Output voltage R"
+      },
+      "output_voltage_s": {
+        "name": "Output voltage S"
+      },
+      "output_voltage_t": {
+        "name": "Output voltage T"
+      },
+      "output_current_r": {
+        "name": "Output current R"
+      },
+      "output_current_s": {
+        "name": "Output current S"
+      },
+      "output_current_t": {
+        "name": "Output current T"
+      },
+      "output_real_power_r": {
+        "name": "Output real power R"
+      },
+      "output_real_power_s": {
+        "name": "Output real power S"
+      },
+      "output_real_power_t": {
+        "name": "Output real power T"
+      },
+      "output_apparent_power_r": {
+        "name": "Output apparent power R"
+      },
+      "output_apparent_power_s": {
+        "name": "Output apparent power S"
+      },
+      "output_apparent_power_t": {
+        "name": "Output apparent power T"
+      },
+      "output_load_r": {
+        "name": "Output load R"
+      },
+      "output_load_s": {
+        "name": "Output load S"
+      },
+      "output_load_t": {
+        "name": "Output load T"
+      },
+      "manufacturer": {
+        "name": "Manufacturer"
+      },
+      "model": {
+        "name": "Model (Modbus)"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "serial_number": {
+        "name": "Serial number"
+      }
+    },
+    "binary_sensor": {
+      "warning_power_failure": {
+        "name": "Warning: power failure"
+      },
+      "warning_low_battery": {
+        "name": "Warning: low battery"
+      },
+      "warning_ups_failed": {
+        "name": "Warning: UPS failed"
+      },
+      "warning_on_battery": {
+        "name": "Warning: on battery"
+      },
+      "warning_battery_test_in_progress": {
+        "name": "Warning: battery test in progress"
+      },
+      "warning_bypass_active": {
+        "name": "Warning: bypass active"
+      },
+      "warning_communication_lost": {
+        "name": "Warning: communication lost"
+      },
+      "warning_going_shutdown": {
+        "name": "Warning: going shutdown"
+      },
+      "warning_overtemperature": {
+        "name": "Warning: overtemperature"
+      },
+      "warning_overload": {
+        "name": "Warning: overload"
+      },
+      "warning_epo_active": {
+        "name": "Warning: EPO active"
+      },
+      "warning_main_neutral_loss": {
+        "name": "Warning: main neutral loss"
+      },
+      "warning_main_phase_error": {
+        "name": "Warning: main phase error"
+      },
+      "warning_site_fault": {
+        "name": "Warning: site fault"
+      },
+      "warning_bypass_abnormal": {
+        "name": "Warning: bypass abnormal"
+      },
+      "warning_bypass_phase_error": {
+        "name": "Warning: bypass phase error"
+      },
+      "warning_battery_open": {
+        "name": "Warning: battery open"
+      },
+      "warning_battery_overcharge": {
+        "name": "Warning: battery overcharge"
+      },
+      "warning_overload_warning": {
+        "name": "Warning: overload warning"
+      },
+      "warning_fan_lock": {
+        "name": "Warning: fan lock"
+      },
+      "warning_maintain_cover_open": {
+        "name": "Warning: maintain cover open"
+      },
+      "warning_charger_fault": {
+        "name": "Warning: charger fault"
+      },
+      "load_segment_supported": {
+        "name": "Load segment supported"
+      }
+    }
+  }
+}

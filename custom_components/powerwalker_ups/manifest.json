@@ -1,0 +1,14 @@
+{
+  "domain": "powerwalker_ups",
+  "name": "PowerWalker UPS",
+  "version": "2.0.0",
+  "config_flow": true,
+  "dependencies": [],
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "documentation": "https://github.com/marcpst/powerwalker-ups-integration",
+  "issue_tracker": "https://github.com/marcpst/powerwalker-ups-integration/issues",
+  "codeowners": ["@marcpst"],
+  "loggers": ["custom_components.powerwalker_ups"],
+  "requirements": ["pymodbus==3.13.1"]
+}

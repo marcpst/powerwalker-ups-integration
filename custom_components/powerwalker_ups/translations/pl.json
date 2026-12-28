@@ -1,0 +1,301 @@
+{
+  "title": "PowerWalker UPS",
+  "config": {
+    "step": {
+      "user": {
+        "title": "PowerWalker UPS",
+        "description": "Połącz obsługiwany UPS PowerWalker przez Modbus TCP. Walidacja wykonuje wyłącznie odczyt FC3; interwał odczytu ustawisz po dodaniu urządzenia.",
+        "data": {
+          "host": "Host / adres IP",
+          "port": "Port",
+          "unit_id": "Unit ID (slave)"
+        },
+        "data_description": {
+          "host": "Adres IPv4/IPv6 lub nazwa hosta interfejsu Modbus TCP UPS.",
+          "port": "Port Modbus TCP (domyślnie 502).",
+          "unit_id": "Identyfikator jednostki Modbus UPS (domyślnie 1)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie udało się połączyć z UPS przez Modbus TCP.",
+      "timeout": "Przekroczono czas połączenia lub żądania Modbus.",
+      "invalid_unit_id": "Pod tym identyfikatorem jednostki Modbus nie odpowiedział żaden obsługiwany UPS PowerWalker.",
+      "invalid_response": "Urządzenie zwróciło nieprawidłową odpowiedź Modbus.",
+      "unsupported_device": "Nieobsługiwane urządzenie. Obsługiwany jest wyłącznie potwierdzony PowerWalker VFI 1500 ICT IoT (model protokołu RT 1.5K).",
+      "missing_registers": "Brak wymaganego bloku rejestrów PowerWalker lub urządzenie odrzuciło jego odczyt.",
+      "invalid_host": "Podaj poprawny adres IP lub nazwę hosta bez schematu i spacji.",
+      "already_configured": "Ten endpoint UPS jest już skonfigurowany.",
+      "unknown": "Nieoczekiwany błąd podczas walidacji połączenia."
+    },
+    "abort": {
+      "already_configured": "Ten endpoint UPS jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje PowerWalker UPS",
+        "description": "Interwał odczytu bloków rejestrów tylko do odczytu (FC3).",
+        "data": {
+          "scan_interval": "Interwał odczytu (sekundy)"
+        },
+        "data_description": {
+          "scan_interval": "Jak często odczytywane są trzy cykliczne bloki rejestrów (domyślnie 15 s, zakres 5–3600 s)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "mode": {
+        "name": "Tryb pracy",
+        "state": {
+          "power_on": "Włączanie",
+          "stand_by": "Czuwanie",
+          "bypass": "Bypass",
+          "line": "Sieć",
+          "battery": "Bateria",
+          "battery_test": "Test baterii",
+          "reserve": "Rezerwa",
+          "converter": "Konwerter",
+          "eco": "ECO",
+          "shutdown": "Wyłączanie",
+          "on_booster": "On-booster",
+          "on_reducer": "On-reducer",
+          "other": "Inny"
+        }
+      },
+      "topology": {
+        "name": "Topologia",
+        "state": {
+          "online": "Online",
+          "offline": "Offline"
+        }
+      },
+      "battery_level": {
+        "name": "Poziom baterii"
+      },
+      "battery_status": {
+        "name": "Stan baterii",
+        "state": {
+          "reserve": "Rezerwa",
+          "normal": "Normalny",
+          "low": "Niski",
+          "depleted": "Wyczerpana",
+          "discharging": "Rozładowywanie",
+          "failure": "Awaria"
+        }
+      },
+      "battery_test_result": {
+        "name": "Wynik testu baterii",
+        "state": {
+          "idle": "Bezczynny",
+          "processing": "W trakcie",
+          "no_failure": "Brak błędów",
+          "failure_or_warning": "Błąd lub ostrzeżenie",
+          "reserve": "Rezerwa",
+          "test_cancel": "Test anulowany"
+        }
+      },
+      "battery_runtime": {
+        "name": "Czas podtrzymania baterii"
+      },
+      "battery_voltage_positive": {
+        "name": "Napięcie baterii dodatnie"
+      },
+      "battery_voltage_negative": {
+        "name": "Napięcie baterii ujemne"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "input_frequency": {
+        "name": "Częstotliwość wejściowa"
+      },
+      "bypass_frequency": {
+        "name": "Częstotliwość bypass"
+      },
+      "bypass_voltage": {
+        "name": "Napięcie bypass"
+      },
+      "input_phases": {
+        "name": "Liczba faz wejściowych"
+      },
+      "output_phases": {
+        "name": "Liczba faz wyjściowych"
+      },
+      "input_source": {
+        "name": "Źródło zasilania wejściowego"
+      },
+      "bypass_phases": {
+        "name": "Liczba faz bypass"
+      },
+      "battery_cells": {
+        "name": "Liczba ogniw baterii"
+      },
+      "abm_status": {
+        "name": "Status ABM",
+        "state": {
+          "charge": "Ładowanie",
+          "float": "Ładowanie podtrzymujące",
+          "rest": "Spoczynek",
+          "discharge": "Rozładowywanie",
+          "disable": "Wyłączony"
+        }
+      },
+      "rated_apparent_power": {
+        "name": "Nominalna moc pozorna"
+      },
+      "rated_active_power": {
+        "name": "Nominalna moc czynna"
+      },
+      "nominal_output_voltage": {
+        "name": "Nominalne napięcie wyjściowe"
+      },
+      "nominal_output_frequency": {
+        "name": "Nominalna częstotliwość wyjściowa"
+      },
+      "load_segment_count": {
+        "name": "Liczba segmentów obciążenia"
+      },
+      "input_voltage_r": {
+        "name": "Napięcie wejściowe R"
+      },
+      "input_voltage_s": {
+        "name": "Napięcie wejściowe S"
+      },
+      "input_voltage_t": {
+        "name": "Napięcie wejściowe T"
+      },
+      "output_voltage_r": {
+        "name": "Napięcie wyjściowe R"
+      },
+      "output_voltage_s": {
+        "name": "Napięcie wyjściowe S"
+      },
+      "output_voltage_t": {
+        "name": "Napięcie wyjściowe T"
+      },
+      "output_current_r": {
+        "name": "Prąd wyjściowy R"
+      },
+      "output_current_s": {
+        "name": "Prąd wyjściowy S"
+      },
+      "output_current_t": {
+        "name": "Prąd wyjściowy T"
+      },
+      "output_real_power_r": {
+        "name": "Moc czynna wyjściowa R"
+      },
+      "output_real_power_s": {
+        "name": "Moc czynna wyjściowa S"
+      },
+      "output_real_power_t": {
+        "name": "Moc czynna wyjściowa T"
+      },
+      "output_apparent_power_r": {
+        "name": "Moc pozorna wyjściowa R"
+      },
+      "output_apparent_power_s": {
+        "name": "Moc pozorna wyjściowa S"
+      },
+      "output_apparent_power_t": {
+        "name": "Moc pozorna wyjściowa T"
+      },
+      "output_load_r": {
+        "name": "Obciążenie wyjściowe R"
+      },
+      "output_load_s": {
+        "name": "Obciążenie wyjściowe S"
+      },
+      "output_load_t": {
+        "name": "Obciążenie wyjściowe T"
+      },
+      "manufacturer": {
+        "name": "Producent"
+      },
+      "model": {
+        "name": "Model (Modbus)"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "serial_number": {
+        "name": "Numer seryjny"
+      }
+    },
+    "binary_sensor": {
+      "warning_power_failure": {
+        "name": "Ostrzeżenie: zanik zasilania sieciowego"
+      },
+      "warning_low_battery": {
+        "name": "Ostrzeżenie: niski poziom baterii"
+      },
+      "warning_ups_failed": {
+        "name": "Ostrzeżenie: awaria UPS"
+      },
+      "warning_on_battery": {
+        "name": "Ostrzeżenie: praca na baterii"
+      },
+      "warning_battery_test_in_progress": {
+        "name": "Ostrzeżenie: trwa test baterii"
+      },
+      "warning_bypass_active": {
+        "name": "Ostrzeżenie: bypass aktywny"
+      },
+      "warning_communication_lost": {
+        "name": "Ostrzeżenie: utrata komunikacji"
+      },
+      "warning_going_shutdown": {
+        "name": "Ostrzeżenie: planowane wyłączenie"
+      },
+      "warning_overtemperature": {
+        "name": "Ostrzeżenie: przegrzanie"
+      },
+      "warning_overload": {
+        "name": "Ostrzeżenie: przeciążenie"
+      },
+      "warning_epo_active": {
+        "name": "Ostrzeżenie: EPO aktywne"
+      },
+      "warning_main_neutral_loss": {
+        "name": "Ostrzeżenie: utrata neutralnego Main 1"
+      },
+      "warning_main_phase_error": {
+        "name": "Ostrzeżenie: błąd fazy Main 1"
+      },
+      "warning_site_fault": {
+        "name": "Ostrzeżenie: błąd instalacji"
+      },
+      "warning_bypass_abnormal": {
+        "name": "Ostrzeżenie: nieprawidłowy bypass"
+      },
+      "warning_bypass_phase_error": {
+        "name": "Ostrzeżenie: błąd fazy bypass"
+      },
+      "warning_battery_open": {
+        "name": "Ostrzeżenie: bateria otwarta"
+      },
+      "warning_battery_overcharge": {
+        "name": "Ostrzeżenie: przeładowanie baterii"
+      },
+      "warning_overload_warning": {
+        "name": "Ostrzeżenie: ostrzeżenie o przeciążeniu"
+      },
+      "warning_fan_lock": {
+        "name": "Ostrzeżenie: zablokowany wentylator"
+      },
+      "warning_maintain_cover_open": {
+        "name": "Ostrzeżenie: otwarta pokrywa serwisowa"
+      },
+      "warning_charger_fault": {
+        "name": "Ostrzeżenie: awaria ładowarki"
+      },
+      "load_segment_supported": {
+        "name": "Obsługa segmentów obciążenia"
+      }
+    }
+  }
+}
